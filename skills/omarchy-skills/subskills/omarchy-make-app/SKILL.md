@@ -46,7 +46,7 @@ share/<name>.desktop  share/<name>.svg
 README.md  LICENSE  .gitignore
 ```
 
-`src/` stays flat, and a new file there needs no change to `CMakeLists.txt`. No build directories checked in, no generated files committed. No `PKGBUILD` and no `bin/install` in the app's repository: the package lives in `omacom/omarchy-pkgs` (see *README and release*), and `cmake --install` covers trying the app in the launcher before then.
+`src/` stays flat, and a new file there needs no change to `CMakeLists.txt`. No build directories checked in, no generated files committed. No `PKGBUILD` and no `bin/install` in the app's repository: the package lives in `omacom/omarchy-pkgs` (see _README and release_), and `cmake --install` covers trying the app in the launcher before then.
 
 ## How the pieces split
 

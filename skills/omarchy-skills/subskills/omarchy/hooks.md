@@ -20,6 +20,7 @@ file first, if one exists.
 ```
 
 Example hook script:
+
 ```bash
 #!/bin/bash
 THEME_NAME=$1

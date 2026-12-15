@@ -19,6 +19,7 @@ defaults, so overrides go here:
 ```
 
 **Key behaviors (the `.lua` files):**
+
 - Hyprland auto-reloads on config save (no restart needed for most changes)
 - Use `hyprctl reload` to force reload
 - After ANY Hyprland Lua config change, validate with `hyprctl reload` followed by `hyprctl configerrors`
@@ -27,12 +28,14 @@ defaults, so overrides go here:
 
 The two `.conf` files are read by separate processes, so `hyprctl` neither
 applies nor validates them:
+
 - `hyprsunset.conf` (night light): apply changes with `omarchy restart hyprsunset`; reset with `omarchy refresh hyprsunset`
 - `xdph.conf` (screen-sharing portal): applies when the portal restarts, e.g. on next login
 
 ## Keybindings
 
 Edit `~/.config/hypr/bindings.lua`. The defaults it loads live in `$OMARCHY_PATH/default/hypr/bindings/*.lua` and are the best examples. Format:
+
 ```lua
 o.bind("SUPER + SHIFT + R", "SSH", "xdg-terminal-exec -e ssh your-server")  -- a plain command; xdg-terminal-exec opens the default terminal
 o.bind("SUPER + SHIFT + B", "Browser", { omarchy = "browser" })     -- runs omarchy-launch-browser (the default browser)
@@ -57,6 +60,7 @@ View current bindings: `omarchy menu keybindings --print`
 3. Inform the user what the key was previously bound to
 
 Example - rebinding SUPER+F (which is bound to fullscreen by default):
+
 ```lua
 -- Replace SUPER+F (was: fullscreen) with the file manager.
 o.rebind("SUPER + F", "File manager", { omarchy = "files" })
@@ -101,6 +105,7 @@ hl.config({
 ## Display/Monitors
 
 Set a monitor's scale, resolution and position with the commands the monitor panel uses. They apply at once and save the choice for that physical monitor in `~/.local/state/omarchy/monitors/settings`, which wins over `monitors.lua`:
+
 ```bash
 omarchy hyprland monitor scaling --monitor DP-1 1.6
 omarchy hyprland monitor resolution --monitor DP-1 3840x2160@60
@@ -112,6 +117,7 @@ omarchy display text size [9-20|reset]                 # Scale text in the shell
 ```
 
 Edit `~/.config/hypr/monitors.lua` only for what those don't cover: a mode the monitor panel doesn't offer (it already sets resolution, refresh rate and rotation), keeping a monitor off (`disabled = true`), 10-bit color, variable refresh rate, the default scale for monitors without a choice, or `GDK_SCALE`. The file ships with commented examples. If the user wants that file alone to set their monitors, overriding the monitor panel, add `omarchy_monitor_panel_settings = false` to it. Format:
+
 ```lua
 hl.monitor({ output = "DP-2", mode = "2560x1440@144", position = "auto", scale = 1.5 })
 ```
@@ -123,6 +129,7 @@ List monitors and supported modes: `hyprctl monitors all`
 **CRITICAL: Hyprland window rules syntax changes frequently between versions.**
 
 Before writing ANY window rules, you MUST fetch the current documentation from the official Hyprland wiki:
+
 - https://wiki.hypr.land/Configuring/Basics/Window-Rules/
 
 DO NOT rely on cached or memorized window rule syntax. The format has changed multiple times and using outdated syntax will cause errors or unexpected behavior.

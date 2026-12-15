@@ -771,7 +771,7 @@ void Backend::primaryAction() {
 
 ## `src/Main.qml`
 
-For an app you type into, the shortcuts become F1 and Ctrl+? for the overlay, Ctrl+Q to quit, and Ctrl and a letter for actions, as the skill's *Keyboard first* says.
+For an app you type into, the shortcuts become F1 and Ctrl+? for the overlay, Ctrl+Q to quit, and Ctrl and a letter for actions, as the skill's _Keyboard first_ says.
 
 ```qml
 import QtQuick
@@ -1390,7 +1390,7 @@ The MIT license, with the user's name and the year, keeping the attribution abov
 
 ## The recipe in omarchy-pkgs: `pkgbuilds/<name>/PKGBUILD`
 
-This lives in `omacom/omarchy-pkgs`, not in the app, and is added once the app has a release (the skill's *README and release*). It builds from the release tarball, runs the tests, and installs through the same rules as `cmake --install`. Add `ffmpeg`, `qt6-multimedia`, or other packages to `depends` when the app uses them, and whatever only the tests need (fonts, codecs, tools) to `checkdepends`. Run `updpkgsums` to fill the checksum.
+This lives in `omacom/omarchy-pkgs`, not in the app, and is added once the app has a release (the skill's _README and release_). It builds from the release tarball, runs the tests, and installs through the same rules as `cmake --install`. Add `ffmpeg`, `qt6-multimedia`, or other packages to `depends` when the app uses them, and whatever only the tests need (fonts, codecs, tools) to `checkdepends`. Run `updpkgsums` to fill the checksum.
 
 ```bash
 pkgname=<name>

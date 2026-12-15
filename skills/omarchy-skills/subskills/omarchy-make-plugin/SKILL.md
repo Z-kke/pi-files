@@ -23,7 +23,13 @@ A bar plugin is a folder `~/.config/omarchy/plugins/<username>.<name>/` (its id,
   "description": "Counts clicks in the bar",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },
-  "barWidget": { "displayName": "Counter", "description": "Counts clicks in the bar", "category": "Tools", "allowMultiple": false, "defaultSection": "right" }
+  "barWidget": {
+    "displayName": "Counter",
+    "description": "Counts clicks in the bar",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
 }
 ```
 
@@ -67,6 +73,7 @@ BarWidget {
   ```
 
   Copy the character it prints into the QML as it is. The `md-` glyphs lie past U+FFFF, so an escape needs braces, `"\u{F051F}"`: `"f"` is the glyph U+F051 followed by the letter f.
+
 - A card that opens on click, for details that don't fit the bar, is a `PopupCard` in the widget, the way the media widget shows the playing track. It grows from the widget and fades, closes when the user clicks anywhere else (by calling the widget's `close()`), and mirrors for right-to-left languages. In the counter above, left click opens it and right click resets:
 
   ```qml

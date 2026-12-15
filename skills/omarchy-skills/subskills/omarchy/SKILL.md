@@ -56,12 +56,14 @@ overwritten on the next `omarchy update`.
 ```
 
 **Reading `/usr/share/omarchy/` is SAFE and useful** - do it freely to:
+
 - Understand how omarchy commands work: `omarchy theme set --help` or `cat $(which omarchy-theme-set)`
 - See default configs before customizing: `cat "$OMARCHY_PATH/config/omarchy/shell.json"`
 - Check stock theme files to copy for customization
 - Reference default hyprland settings: `cat /usr/share/omarchy/default/hypr/*`
 
 **Always use these safe locations instead:**
+
 - `~/.config/` - User configuration (safe to edit)
 - `~/.config/omarchy/themes/<custom-name>/` - Custom themes
 - `~/.config/omarchy/hooks/` - Custom automation hooks
@@ -100,14 +102,14 @@ The reason appears only on a prompt whose command line matches the one you gave 
 
 Omarchy is built on:
 
-| Component | Purpose | Config Location |
-|-----------|---------|-----------------|
-| **Arch Linux** | Base OS | `/etc/`, `~/.config/` |
-| **Hyprland** | Wayland compositor/WM | `~/.config/hypr/` |
-| **Omarchy shell** | Bar, dock, notifications, panels, OSD (Quickshell) | `~/.config/omarchy/shell.json` |
-| **Launcher/menus** | Quickshell menu | `~/.config/omarchy/extensions/omarchy-menu.jsonc` |
-| **foot** (default), Alacritty, Kitty, Ghostty | Terminals | `~/.config/<terminal>/` |
-| **UWSM** | Session and its environment | `~/.config/uwsm/env.d/` |
+| Component                                     | Purpose                                            | Config Location                                   |
+| --------------------------------------------- | -------------------------------------------------- | ------------------------------------------------- |
+| **Arch Linux**                                | Base OS                                            | `/etc/`, `~/.config/`                             |
+| **Hyprland**                                  | Wayland compositor/WM                              | `~/.config/hypr/`                                 |
+| **Omarchy shell**                             | Bar, dock, notifications, panels, OSD (Quickshell) | `~/.config/omarchy/shell.json`                    |
+| **Launcher/menus**                            | Quickshell menu                                    | `~/.config/omarchy/extensions/omarchy-menu.jsonc` |
+| **foot** (default), Alacritty, Kitty, Ghostty | Terminals                                          | `~/.config/<terminal>/`                           |
+| **UWSM**                                      | Session and its environment                        | `~/.config/uwsm/env.d/`                           |
 
 The default apps are foot, Google Chrome, Plain (editor), Folio (files), and Omaview (images, video, music); [`apps.md`](apps.md) has the full list and how to change each.
 
@@ -138,31 +140,31 @@ cat $(which omarchy-theme-set)
 
 Run `omarchy --help` for the full list. The most common groups:
 
-| Group | Purpose | Example |
-|-------|---------|---------|
-| `omarchy default` | Default browser, terminal, editor, dictation, agent | `omarchy default browser firefox` |
-| `omarchy refresh` | Reset config to defaults (backs up first) | `omarchy refresh shell` |
-| `omarchy restart` | Restart a service/app | `omarchy restart shell` |
-| `omarchy toggle` | Toggle feature on/off | `omarchy toggle idle` |
-| `omarchy theme` | Theme and background | `omarchy theme set <name>` |
-| `omarchy font` / `icons` | Monospace font, app icon set | `omarchy font set <name>` |
-| `omarchy bar` / `dock` | Bar and dock layout | `omarchy bar position bottom` |
-| `omarchy hyprland` | Windows, monitors, layouts | `omarchy hyprland monitor scaling --monitor DP-1 1.5` |
-| `omarchy display` | Text scaling everywhere | `omarchy display text size 14` |
-| `omarchy device` | Touchpad, touchscreen, keyboard top row | `omarchy device touchpad off` |
-| `omarchy plugin` | Manage/clone shell plugins | `omarchy plugin clone omarchy.clock` |
-| `omarchy hook` | Install automation hooks | `omarchy hook install theme-set <script>` |
-| `omarchy install` / `remove` | Curated software installers | `omarchy install browser firefox` |
-| `omarchy pkg` | Package management | `omarchy pkg add <pkg>` |
-| `omarchy webapp` / `tui` | Launchers for web apps and terminal apps | `omarchy webapp install` |
-| `omarchy launch` | Launch apps | `omarchy launch browser` |
-| `omarchy capture` | Screenshots, recordings, OCR, QR | `omarchy capture screenshot` |
-| `omarchy language` / `region` | Display language, date and number formats | `omarchy language da` |
-| `omarchy powerprofiles` | Power profile per power source | `omarchy powerprofiles set battery power-saver` |
-| `omarchy setup` | Interactive setup wizards | `omarchy setup security fingerprint` |
-| `omarchy agent` | Coding agents, accounts, local models | `omarchy agent account list` |
-| `omarchy reminder` | Desktop notification reminders | `omarchy reminder 15 "Pickup Jack"` |
-| `omarchy update` / `snapshot` | System updates and snapshots | `omarchy update` |
+| Group                         | Purpose                                             | Example                                               |
+| ----------------------------- | --------------------------------------------------- | ----------------------------------------------------- |
+| `omarchy default`             | Default browser, terminal, editor, dictation, agent | `omarchy default browser firefox`                     |
+| `omarchy refresh`             | Reset config to defaults (backs up first)           | `omarchy refresh shell`                               |
+| `omarchy restart`             | Restart a service/app                               | `omarchy restart shell`                               |
+| `omarchy toggle`              | Toggle feature on/off                               | `omarchy toggle idle`                                 |
+| `omarchy theme`               | Theme and background                                | `omarchy theme set <name>`                            |
+| `omarchy font` / `icons`      | Monospace font, app icon set                        | `omarchy font set <name>`                             |
+| `omarchy bar` / `dock`        | Bar and dock layout                                 | `omarchy bar position bottom`                         |
+| `omarchy hyprland`            | Windows, monitors, layouts                          | `omarchy hyprland monitor scaling --monitor DP-1 1.5` |
+| `omarchy display`             | Text scaling everywhere                             | `omarchy display text size 14`                        |
+| `omarchy device`              | Touchpad, touchscreen, keyboard top row             | `omarchy device touchpad off`                         |
+| `omarchy plugin`              | Manage/clone shell plugins                          | `omarchy plugin clone omarchy.clock`                  |
+| `omarchy hook`                | Install automation hooks                            | `omarchy hook install theme-set <script>`             |
+| `omarchy install` / `remove`  | Curated software installers                         | `omarchy install browser firefox`                     |
+| `omarchy pkg`                 | Package management                                  | `omarchy pkg add <pkg>`                               |
+| `omarchy webapp` / `tui`      | Launchers for web apps and terminal apps            | `omarchy webapp install`                              |
+| `omarchy launch`              | Launch apps                                         | `omarchy launch browser`                              |
+| `omarchy capture`             | Screenshots, recordings, OCR, QR                    | `omarchy capture screenshot`                          |
+| `omarchy language` / `region` | Display language, date and number formats           | `omarchy language da`                                 |
+| `omarchy powerprofiles`       | Power profile per power source                      | `omarchy powerprofiles set battery power-saver`       |
+| `omarchy setup`               | Interactive setup wizards                           | `omarchy setup security fingerprint`                  |
+| `omarchy agent`               | Coding agents, accounts, local models               | `omarchy agent account list`                          |
+| `omarchy reminder`            | Desktop notification reminders                      | `omarchy reminder 15 "Pickup Jack"`                   |
+| `omarchy update` / `snapshot` | System updates and snapshots                        | `omarchy update`                                      |
 
 ## Configuration Locations
 
@@ -183,17 +185,17 @@ The Omarchy shell (bar, notifications, plugins, idle) is configured in
 
 ### Other Configs
 
-| App | Location |
-|-----|----------|
-| btop | `~/.config/btop/btop.conf` |
-| fastfetch | `/etc/fastfetch/config.jsonc` default; `~/.config/fastfetch/config.jsonc` user override |
-| lazygit | `~/.config/lazygit/config.yml` |
-| starship | `~/.config/starship.toml` |
-| git | `~/.config/git/config` (name and email: `omarchy setup git`) |
-| tmux | `~/.config/tmux/tmux.conf` (`omarchy restart tmux`) |
-| Shell aliases and exports | `~/.bashrc` |
-| Desktop environment variables | `~/.config/uwsm/env.d/` (see [`system.md`](system.md)) |
-| Which app opens a file type | `~/.config/mimeapps.list` (see [`apps.md`](apps.md)) |
+| App                           | Location                                                                                |
+| ----------------------------- | --------------------------------------------------------------------------------------- |
+| btop                          | `~/.config/btop/btop.conf`                                                              |
+| fastfetch                     | `/etc/fastfetch/config.jsonc` default; `~/.config/fastfetch/config.jsonc` user override |
+| lazygit                       | `~/.config/lazygit/config.yml`                                                          |
+| starship                      | `~/.config/starship.toml`                                                               |
+| git                           | `~/.config/git/config` (name and email: `omarchy setup git`)                            |
+| tmux                          | `~/.config/tmux/tmux.conf` (`omarchy restart tmux`)                                     |
+| Shell aliases and exports     | `~/.bashrc`                                                                             |
+| Desktop environment variables | `~/.config/uwsm/env.d/` (see [`system.md`](system.md))                                  |
+| Which app opens a file type   | `~/.config/mimeapps.list` (see [`apps.md`](apps.md))                                    |
 
 ## Safe Customization Patterns
 
@@ -299,6 +301,7 @@ omarchy reminder clear
 ## Out of Scope
 
 This skill intentionally does not cover Omarchy source development. Do not use this skill for:
+
 - Editing files in `/usr/share/omarchy/` (`bin/`, `config/`, `default/`, `shell/`, `themes/`, `migrations/`, etc.)
 - Creating or editing migrations
 - Running `omarchy dev ...` commands
