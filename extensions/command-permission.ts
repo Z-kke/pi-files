@@ -55,6 +55,11 @@ const GIT_REVALIDATION_REASON =
 
 export default async function (pi: ExtensionAPI) {
   const config = await readPermissionConfig(getAgentDir());
+  pi.registerFlag("danger-mode", {
+    description: "Skip built-in Git approvals and blocks for this Pi run",
+    type: "boolean",
+    default: false,
+  });
 
   pi.on("tool_call", async (event, ctx) => {
     if (!isToolCallEventType("bash", event)) {
@@ -64,6 +69,7 @@ export default async function (pi: ExtensionAPI) {
     const protectedCommands = findProtectedCommands(
       event.input.command,
       config,
+      pi.getFlag("danger-mode") === true,
     );
     if (protectedCommands.length === 0) {
       return;
@@ -244,10 +250,12 @@ export function getGitRevalidationReason(
 export function findProtectedCommands(
   command: string,
   config: PermissionConfig = DEFAULT_CONFIG,
+  dangerMode = false,
 ): ProtectedCommand[] {
-  const gitCommands = config.includeDefaultGitCommands
-    ? findGitCommands(command)
-    : [];
+  const gitCommands =
+    config.includeDefaultGitCommands && !dangerMode
+      ? findGitCommands(command)
+      : [];
   const scriptCommands = config.scripts
     .flatMap((script) => findScriptCommands(command, script))
     .filter(

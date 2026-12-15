@@ -136,6 +136,31 @@ test("can disable the default Git protections", () => {
   assert.equal(getGitRevalidationReason(operations), null);
 });
 
+test("danger mode skips built-in Git checks but keeps configured script checks", () => {
+  const config = parsePermissionConfig({
+    scripts: [{ command: "scripts/deploy" }, { command: "git push" }],
+  });
+
+  assert.deepEqual(
+    findProtectedCommands(
+      "git commit -m test && PATH=/tmp/bin:$PATH git push",
+      config,
+      true,
+    ),
+    [],
+  );
+  assert.deepEqual(
+    findProtectedCommands("git push && scripts/deploy", config, true).map(
+      ({ command, operation }) => ({ command, operation }),
+    ),
+    [
+      { command: "git push", operation: "script" },
+      { command: "scripts/deploy", operation: "script" },
+    ],
+  );
+  assert.equal(findProtectedCommands("git commit -m test", config).length, 1);
+});
+
 test("ignores malformed configured scripts", () => {
   assert.deepEqual(
     parsePermissionConfig({

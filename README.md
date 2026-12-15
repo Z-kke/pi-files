@@ -60,6 +60,12 @@ Add `code-kata.ts` to the configured extensions filter to load it.
 
 ### Protected commands
 
-`command-permission` always protects `git commit` and `git push`. Copy `config/command-permission.json.example` to `~/.pi/agent/command-permission.json` and add private command prefixes under `scripts`. The package is installed globally, so Pi sessions started by another agent load the extension and this configuration too when they use the standard agent directory. Sessions started with `--no-extensions` or a different `PI_CODING_AGENT_DIR` must explicitly load the package or provide the same configuration.
+`command-permission` is loaded by default. It requires approval for agent Bash tool calls that match `git commit`, `git commit-tree`, or `git push`. It blocks some matches without a prompt, such as Git writes prefixed with a shell assignment. Without an interactive UI, it blocks protected commands.
+
+Run `pi --danger-mode` to skip the built-in Git approvals and blocks for that run only. The flag does not change your settings or disable configured script approvals. Start Pi without the flag to use your normal settings.
+
+To protect additional commands, copy `config/command-permission.json.example` to `~/.pi/agent/command-permission.json` and add command prefixes under `scripts`. To turn off built-in Git protection for all runs that use that configuration, set `includeDefaultGitCommands` to `false`.
+
+Other sessions use these protections only if they load the extension. If you use a different `PI_CODING_AGENT_DIR`, make sure its settings load the package and add any script rules to that directory. `--no-extensions` disables this protection.
 
 The settings example loads command-permission and the pi-sesh status extension. It disables package skills, prompts, and themes. See [the analytics capability matrix](docs/analytics-capability-matrix.md) for the local recorder's privacy boundary.
