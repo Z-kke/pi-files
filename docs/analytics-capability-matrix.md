@@ -1,6 +1,6 @@
 # Analytics capability matrix
 
-This matrix is the implementation boundary for `pi-usage-analytics`. It targets Pi `1.1.0`. A metric is collected only when its source and privacy behavior are explicit.
+This matrix is the implementation boundary for `pi-usage-analytics`. It targets the Pi version pinned in `package.json`. A metric is collected only when its source and privacy behavior are explicit.
 
 | Desired metric                  | Pi source                                                  | Classification        | Local event                                 | Default privacy treatment                                                  | Notes                                                                                                                                               |
 | ------------------------------- | ---------------------------------------------------------- | --------------------- | ------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
