@@ -22,7 +22,7 @@ import {
   MAX_NUM_RESULTS,
   MAX_TIMEOUT_SECONDS,
   runSearch,
-} from "../lib/web-search.ts";
+} from "./lib/web-search.ts";
 
 const WebSearchParams = Type.Object({
   query: Type.String({
@@ -69,7 +69,8 @@ export default function (pi: ExtensionAPI) {
       `Output is truncated to ${DEFAULT_MAX_LINES} lines or ${formatSize(DEFAULT_MAX_BYTES)};`,
       "the full text is then saved to a temp file whose path is given.",
     ].join(" "),
-    promptSnippet: "Search the web for current information, documentation, and URLs",
+    promptSnippet:
+      "Search the web for current information, documentation, and URLs",
     promptGuidelines: [
       "Use web_search to find current information, documentation, facts, and URLs when you don't already have a URL.",
       "Follow up with web_fetch when a search highlight is not enough and you need the full page.",
@@ -78,7 +79,10 @@ export default function (pi: ExtensionAPI) {
 
     async execute(_toolCallId, params, signal) {
       const query = params.query.trim();
-      const fail = (error: string, details: Partial<WebSearchDetails> = {}) => ({
+      const fail = (
+        error: string,
+        details: Partial<WebSearchDetails> = {},
+      ) => ({
         content: [{ type: "text" as const, text: `Error: ${error}` }],
         details: { query, error, ...details } as WebSearchDetails,
         isError: true,
@@ -86,7 +90,10 @@ export default function (pi: ExtensionAPI) {
 
       if (!query) return fail("query must not be empty");
 
-      const seconds = Math.min(Math.max(params.timeout ?? DEFAULT_TIMEOUT_SECONDS, 1), MAX_TIMEOUT_SECONDS);
+      const seconds = Math.min(
+        Math.max(params.timeout ?? DEFAULT_TIMEOUT_SECONDS, 1),
+        MAX_TIMEOUT_SECONDS,
+      );
       const timeout = AbortSignal.timeout(seconds * 1000);
       const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
 
@@ -94,11 +101,12 @@ export default function (pi: ExtensionAPI) {
       try {
         outcome = await runSearch({
           query,
-          numResults: params.num_results,
+          numResults: params.num_results ?? DEFAULT_NUM_RESULTS,
           signal: combined,
         });
       } catch (error) {
-        if (timeout.aborted && !signal?.aborted) return fail(`timed out after ${seconds}s searching for "${query}"`);
+        if (timeout.aborted && !signal?.aborted)
+          return fail(`timed out after ${seconds}s searching for "${query}"`);
         const cause = error instanceof Error ? error.message : String(error);
         return fail(cause);
       }
@@ -111,7 +119,10 @@ export default function (pi: ExtensionAPI) {
         bytes,
       };
 
-      const truncation = truncateHead(outcome.text, { maxLines: DEFAULT_MAX_LINES, maxBytes: DEFAULT_MAX_BYTES });
+      const truncation = truncateHead(outcome.text, {
+        maxLines: DEFAULT_MAX_LINES,
+        maxBytes: DEFAULT_MAX_BYTES,
+      });
       let output = truncation.content;
       if (truncation.truncated) {
         const savedTo = saveToTemp(outcome.text);
@@ -130,8 +141,11 @@ export default function (pi: ExtensionAPI) {
     },
 
     renderCall(args, theme) {
-      let text = theme.fg("toolTitle", theme.bold("web_search ")) + theme.fg("accent", args.query ?? "...");
-      if (args.num_results !== undefined) text += theme.fg("dim", ` (${args.num_results})`);
+      let text =
+        theme.fg("toolTitle", theme.bold("web_search ")) +
+        theme.fg("accent", args.query ?? "...");
+      if (args.num_results !== undefined)
+        text += theme.fg("dim", ` (${args.num_results})`);
       return new Text(text, 0, 0);
     },
 
@@ -141,17 +155,23 @@ export default function (pi: ExtensionAPI) {
         const first = result.content[0];
         return new Text(first?.type === "text" ? first.text : "", 0, 0);
       }
-      if (details.error) return new Text(theme.fg("error", `Error: ${details.error}`), 0, 0);
+      if (details.error)
+        return new Text(theme.fg("error", `Error: ${details.error}`), 0, 0);
 
       const count = details.resultCount ?? 0;
       const label = count === 1 ? "1 result" : `${count} results`;
       let text = theme.fg("success", details.backend ?? "search");
-      text += theme.fg("muted", ` · ${label} · ${formatSize(details.bytes ?? 0)}`);
+      text += theme.fg(
+        "muted",
+        ` · ${label} · ${formatSize(details.bytes ?? 0)}`,
+      );
       if (details.truncated) text += theme.fg("warning", " (truncated)");
-      if (details.savedTo) text += `\n${theme.fg("dim", `saved to ${details.savedTo}`)}`;
+      if (details.savedTo)
+        text += `\n${theme.fg("dim", `saved to ${details.savedTo}`)}`;
       if (expanded) {
         const body = result.content.find((part) => part.type === "text");
-        if (body?.type === "text") text += `\n\n${theme.fg("toolOutput", body.text)}`;
+        if (body?.type === "text")
+          text += `\n\n${theme.fg("toolOutput", body.text)}`;
       }
       return new Text(text, 0, 0);
     },

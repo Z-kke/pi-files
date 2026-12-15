@@ -5,35 +5,116 @@
 
 // Page chrome and embedded objects. Script-like elements are already gone (withoutRawText).
 const DROP = new Set([
-  "svg", "canvas", "iframe", "object", "nav", "footer", "aside", "form", "button",
-  "select", "dialog", "head",
+  "svg",
+  "canvas",
+  "iframe",
+  "object",
+  "nav",
+  "footer",
+  "aside",
+  "form",
+  "button",
+  "select",
+  "dialog",
+  "head",
 ]);
 const VOID = new Set([
-  "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
-  "param", "source", "track", "wbr",
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "param",
+  "source",
+  "track",
+  "wbr",
 ]);
 const BLOCK = new Set([
-  "address", "article", "blockquote", "dd", "details", "div", "dl", "dt",
-  "figcaption", "figure", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr",
-  "li", "main", "ol", "p", "pre", "section", "summary", "table", "tr", "ul",
+  "address",
+  "article",
+  "blockquote",
+  "dd",
+  "details",
+  "div",
+  "dl",
+  "dt",
+  "figcaption",
+  "figure",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "header",
+  "hr",
+  "li",
+  "main",
+  "ol",
+  "p",
+  "pre",
+  "section",
+  "summary",
+  "table",
+  "tr",
+  "ul",
 ]);
 
 const ENTITIES: Record<string, string> = {
-  amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–",
-  mdash: "—", hellip: "…", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”",
-  laquo: "«", raquo: "»", copy: "©", reg: "®", trade: "™", middot: "·",
-  bull: "•", times: "×", deg: "°", euro: "€", pound: "£", larr: "←",
-  rarr: "→", uarr: "↑", darr: "↓", shy: "", zwj: "", zwnj: "",
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  ndash: "–",
+  mdash: "—",
+  hellip: "…",
+  lsquo: "‘",
+  rsquo: "’",
+  ldquo: "“",
+  rdquo: "”",
+  laquo: "«",
+  raquo: "»",
+  copy: "©",
+  reg: "®",
+  trade: "™",
+  middot: "·",
+  bull: "•",
+  times: "×",
+  deg: "°",
+  euro: "€",
+  pound: "£",
+  larr: "←",
+  rarr: "→",
+  uarr: "↑",
+  darr: "↓",
+  shy: "",
+  zwj: "",
+  zwnj: "",
 };
 
 export function decodeEntities(text: string): string {
-  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi, (match, name: string) => {
-    if (name[0] === "#") {
-      const code = name[1] === "x" || name[1] === "X" ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
-      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
-    }
-    return ENTITIES[name.toLowerCase()] ?? match;
-  });
+  return text.replace(
+    /&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi,
+    (match, name: string) => {
+      if (name[0] === "#") {
+        const code =
+          name[1] === "x" || name[1] === "X"
+            ? parseInt(name.slice(2), 16)
+            : parseInt(name.slice(1), 10);
+        return Number.isFinite(code) && code > 0 && code <= 0x10ffff
+          ? String.fromCodePoint(code)
+          : match;
+      }
+      return ENTITIES[name.toLowerCase()] ?? match;
+    },
+  );
 }
 
 interface Tag {
@@ -43,13 +124,19 @@ interface Tag {
 }
 
 function parseTag(raw: string): Tag | null {
-  const match = /^<\s*(\/)?\s*([a-zA-Z][a-zA-Z0-9-]*)([\s\S]*?)\/?\s*>$/.exec(raw);
-  if (!match) return null;
+  const match = /^<\s*(\/)?\s*([a-zA-Z][a-zA-Z0-9-]*)([\s\S]*?)\/?\s*>$/.exec(
+    raw,
+  );
+  if (!match?.[2]) return null;
   const attrs: Record<string, string> = {};
-  const attrPattern = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+  const attrPattern =
+    /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
   let attr: RegExpExecArray | null;
-  while ((attr = attrPattern.exec(match[3]))) {
-    attrs[attr[1].toLowerCase()] = decodeEntities(attr[2] ?? attr[3] ?? attr[4] ?? "");
+  while ((attr = attrPattern.exec(match[3] ?? ""))) {
+    if (!attr[1]) continue;
+    attrs[attr[1].toLowerCase()] = decodeEntities(
+      attr[2] ?? attr[3] ?? attr[4] ?? "",
+    );
   }
   return { name: match[2].toLowerCase(), closing: Boolean(match[1]), attrs };
 }
@@ -72,19 +159,29 @@ function withoutRawText(html: string): string {
   return html
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, "")
-    .replace(/<(script|style|textarea|noscript|template|title)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "");
+    .replace(
+      /<(script|style|textarea|noscript|template|title)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,
+      "",
+    );
 }
 
 function inner(html: string, tag: string): string | undefined {
-  const open = new RegExp(`<${tag}(\\s(?:[^>"']|"[^"]*"|'[^']*')*)?>`, "i").exec(html);
+  const open = new RegExp(
+    `<${tag}(\\s(?:[^>"']|"[^"]*"|'[^']*')*)?>`,
+    "i",
+  ).exec(html);
   if (!open) return undefined;
   const close = html.toLowerCase().lastIndexOf(`</${tag}>`);
-  return close > open.index ? html.slice(open.index + open[0].length, close) : html.slice(open.index + open[0].length);
+  return close > open.index
+    ? html.slice(open.index + open[0].length, close)
+    : html.slice(open.index + open[0].length);
 }
 
 export function titleOf(html: string): string | undefined {
   const match = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
-  const title = match ? decodeEntities(match[1]).replace(/\s+/g, " ").trim() : "";
+  const title = match?.[1]
+    ? decodeEntities(match[1]).replace(/\s+/g, " ").trim()
+    : "";
   return title || undefined;
 }
 
@@ -92,8 +189,16 @@ export function titleOf(html: string): string | undefined {
 // next to nothing (a stub some layouts leave), and otherwise its <body>.
 export function htmlToMarkdown(html: string, baseUrl?: string): string {
   const source = withoutRawText(html);
-  const baseHref = /<base\s(?:[^>"']|"[^"]*"|'[^']*')*?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(source);
-  const base = baseHref ? resolveUrl(decodeEntities(baseHref[1] ?? baseHref[2] ?? baseHref[3]), baseUrl) : baseUrl;
+  const baseHref =
+    /<base\s(?:[^>"']|"[^"]*"|'[^']*')*?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(
+      source,
+    );
+  const base = baseHref
+    ? resolveUrl(
+        decodeEntities(baseHref[1] ?? baseHref[2] ?? baseHref[3] ?? ""),
+        baseUrl,
+      )
+    : baseUrl;
   const body = inner(source, "body") ?? source;
 
   const focused = inner(body, "main") ?? inner(body, "article");
@@ -144,7 +249,8 @@ function convert(source: string, baseUrl: string | undefined): string {
       return;
     }
     const trailing = /\n*$/.exec(out)![0].length;
-    if (trailing < count) out = out.replace(/[ \t]+$/, "") + "\n".repeat(count - trailing);
+    if (trailing < count)
+      out = out.replace(/[ \t]+$/, "") + "\n".repeat(count - trailing);
   };
   // Inline markers wrap their text, and one left with nothing inside (an icon
   // font's <i></i>) is taken back out. Trailing space moves outside the
@@ -173,15 +279,24 @@ function convert(source: string, baseUrl: string | undefined): string {
     }
     let collapsed = text.replace(/\s+/g, " ");
     const open = marks[marks.length - 1];
-    if (collapsed.startsWith(" ") && open !== undefined && /^(\*\*|\*|`)$/.test(out.slice(open))) {
+    if (
+      collapsed.startsWith(" ") &&
+      open !== undefined &&
+      /^(\*\*|\*|`)$/.test(out.slice(open))
+    ) {
       // Leading space goes before an opening marker, not inside it.
       const marker = out.slice(open);
-      out = out.slice(0, open) + (/(^|\s)$/.test(out.slice(0, open)) ? "" : " ") + marker;
+      out =
+        out.slice(0, open) +
+        (/(^|\s)$/.test(out.slice(0, open)) ? "" : " ") +
+        marker;
       marks[marks.length - 1] = out.length - marker.length;
       collapsed = collapsed.slice(1);
     }
-    if (/(^|\n|[ (])$/.test(out) || out === "") collapsed = collapsed.replace(/^ /, "");
-    if (/\n$/.test(out) && collapsed.startsWith(" ")) collapsed = collapsed.trimStart();
+    if (/(^|\n|[ (])$/.test(out) || out === "")
+      collapsed = collapsed.replace(/^ /, "");
+    if (/\n$/.test(out) && collapsed.startsWith(" "))
+      collapsed = collapsed.trimStart();
     out += collapsed;
   };
 
@@ -196,7 +311,12 @@ function convert(source: string, baseUrl: string | undefined): string {
     if (!tag) continue;
 
     if (dropDepth > 0) {
-      if (tag.name === dropTag) dropDepth += tag.closing ? -1 : VOID.has(tag.name) || token.endsWith("/>") ? 0 : 1;
+      if (tag.name === dropTag)
+        dropDepth += tag.closing
+          ? -1
+          : VOID.has(tag.name) || token.endsWith("/>")
+            ? 0
+            : 1;
       continue;
     }
     if (DROP.has(tag.name) && !tag.closing) {
@@ -240,15 +360,25 @@ function convert(source: string, baseUrl: string | undefined): string {
             // The fence has to outrun any backticks in the code, such as a
             // Markdown example's own fences.
             const code = out.slice(out.indexOf("\n", fenceAt) + 1);
-            const longest = (code.match(/`+/g) ?? []).reduce((max, run) => Math.max(max, run.length), 0);
+            const longest = (code.match(/`+/g) ?? []).reduce(
+              (max, run) => Math.max(max, run.length),
+              0,
+            );
             const fence = "`".repeat(Math.max(3, longest + 1));
-            out = out.slice(0, fenceAt) + fence + out.slice(fenceAt + 3).replace(/\n*$/, "") + "\n" + fence;
+            out =
+              out.slice(0, fenceAt) +
+              fence +
+              out.slice(fenceAt + 3).replace(/\n*$/, "") +
+              "\n" +
+              fence;
             ensureBreak(2);
           }
         } else {
           if (preDepth === 0) {
             ensureBreak(2);
-            const language = /(?:language|lang)-([\w+-]+)/.exec(tag.attrs.class ?? "")?.[1] ?? "";
+            const language =
+              /(?:language|lang)-([\w+-]+)/.exec(tag.attrs.class ?? "")?.[1] ??
+              "";
             fenceAt = out.length;
             out += "```" + language + "\n";
           }
@@ -260,7 +390,9 @@ function convert(source: string, baseUrl: string | undefined): string {
           inline(tag.closing, "`");
         } else if (!tag.closing && out.endsWith("```\n")) {
           // Highlighters put the language on the <code> inside the <pre>.
-          const language = /(?:language|lang)-([\w+-]+)/.exec(tag.attrs.class ?? "")?.[1];
+          const language = /(?:language|lang)-([\w+-]+)/.exec(
+            tag.attrs.class ?? "",
+          )?.[1];
           if (language) out = out.slice(0, -1) + language + "\n";
         }
         continue;
@@ -287,8 +419,12 @@ function convert(source: string, baseUrl: string | undefined): string {
         } else {
           // A link within the page or to script leads nowhere the model can fetch.
           const href = (tag.attrs.href ?? "").trim();
-          const followable = href !== "" && !href.startsWith("#") && !/^javascript:/i.test(href);
-          links.push({ href: followable ? resolveUrl(href, baseUrl) : "", start: out.length });
+          const followable =
+            href !== "" && !href.startsWith("#") && !/^javascript:/i.test(href);
+          links.push({
+            href: followable ? resolveUrl(href, baseUrl) : "",
+            start: out.length,
+          });
         }
         continue;
       case "img": {
@@ -301,7 +437,11 @@ function convert(source: string, baseUrl: string | undefined): string {
       case "ul":
       case "ol":
         if (tag.closing) lists.pop();
-        else lists.push({ ordered: name === "ol", index: Number(tag.attrs.start ?? 1) - 1 });
+        else
+          lists.push({
+            ordered: name === "ol",
+            index: Number(tag.attrs.start ?? 1) - 1,
+          });
         ensureBreak(lists.length > 0 ? 1 : 2);
         continue;
       case "li":
@@ -347,7 +487,8 @@ function convert(source: string, baseUrl: string | undefined): string {
         continue;
     }
 
-    if (BLOCK.has(name)) ensureBreak(name === "div" || name === "dt" || name === "dd" ? 1 : 2);
+    if (BLOCK.has(name))
+      ensureBreak(name === "div" || name === "dt" || name === "dd" ? 1 : 2);
   }
 
   endRow();

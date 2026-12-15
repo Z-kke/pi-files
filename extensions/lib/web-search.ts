@@ -12,7 +12,8 @@ export const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 
 export const EXA_MCP_URL = "https://mcp.exa.ai/mcp";
 export const TAVILY_SEARCH_URL = "https://api.tavily.com/search";
-export const BRAVE_SEARCH_URL = "https://api.search.brave.com/res/v1/web/search";
+export const BRAVE_SEARCH_URL =
+  "https://api.search.brave.com/res/v1/web/search";
 export const USER_AGENT = "pi-web-search";
 
 export const BYOK_HINT =
@@ -38,7 +39,10 @@ export interface SearchOptions {
   };
 }
 
-export function sanitizeError(message: string, secrets: Array<string | undefined>): string {
+export function sanitizeError(
+  message: string,
+  secrets: Array<string | undefined>,
+): string {
   let clean = message;
   for (const secret of secrets) {
     if (!secret) continue;
@@ -48,7 +52,10 @@ export function sanitizeError(message: string, secrets: Array<string | undefined
   return clean;
 }
 
-async function readTextCapped(response: Response, signal: AbortSignal): Promise<string> {
+async function readTextCapped(
+  response: Response,
+  signal: AbortSignal,
+): Promise<string> {
   const reader = response.body?.getReader();
   if (!reader) return "";
   const chunks: Uint8Array[] = [];
@@ -66,7 +73,9 @@ async function readTextCapped(response: Response, signal: AbortSignal): Promise<
     chunks.push(value);
     total += value.byteLength;
   }
-  const merged = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.byteLength, 0));
+  const merged = new Uint8Array(
+    chunks.reduce((sum, chunk) => sum + chunk.byteLength, 0),
+  );
   let offset = 0;
   for (const chunk of chunks) {
     merged.set(chunk, offset);
@@ -79,7 +88,10 @@ export function parseMcpResponse(raw: string, contentType: string): any {
   const trimmed = raw.trim();
   if (!trimmed) throw new Error("Exa search returned an empty response");
 
-  if (contentType.includes("text/event-stream") || /^\s*(?:event:|data:)/m.test(trimmed)) {
+  if (
+    contentType.includes("text/event-stream") ||
+    /^\s*(?:event:|data:)/m.test(trimmed)
+  ) {
     let lastPayload: any;
     let dataLines: string[] = [];
 
@@ -111,7 +123,9 @@ export function parseMcpResponse(raw: string, contentType: string): any {
   try {
     return JSON.parse(trimmed);
   } catch {
-    throw new Error(`Exa search returned invalid JSON: ${trimmed.slice(0, 200)}`);
+    throw new Error(
+      `Exa search returned invalid JSON: ${trimmed.slice(0, 200)}`,
+    );
   }
 }
 
@@ -133,13 +147,23 @@ export function buildSearxngUrl(baseUrl: string, query: string): URL {
 }
 
 function formatEntries(
-  items: Array<{ title?: string; url?: string; dateLabel?: string; date?: string; snippet?: string }>,
+  items: Array<{
+    title: string | undefined;
+    url: string | undefined;
+    dateLabel: string;
+    date: string | undefined;
+    snippet: string | undefined;
+  }>,
 ): string {
   if (items.length === 0) return "(no results)";
   return items
     .map((item, i) => {
-      const lines = [`${i + 1}. ${item.title?.trim() || "(untitled)"}`, `URL: ${item.url ?? ""}`];
-      if (item.date && item.dateLabel) lines.push(`${item.dateLabel}: ${item.date}`);
+      const lines = [
+        `${i + 1}. ${item.title?.trim() || "(untitled)"}`,
+        `URL: ${item.url ?? ""}`,
+      ];
+      if (item.date && item.dateLabel)
+        lines.push(`${item.dateLabel}: ${item.date}`);
       if (item.snippet?.trim()) lines.push(`Snippet: ${item.snippet.trim()}`);
       return lines.join("\n");
     })
@@ -182,7 +206,10 @@ async function searchExa(
   const raw = await readTextCapped(response, signal);
   if (!response.ok) {
     const rateLimited = response.status === 429 || /rate limit/i.test(raw);
-    const detail = sanitizeError(raw.trim().slice(0, 300) || response.statusText, [apiKey]);
+    const detail = sanitizeError(
+      raw.trim().slice(0, 300) || response.statusText,
+      [apiKey],
+    );
     throw new Error(
       rateLimited && !apiKey
         ? `Exa free MCP rate limit hit (${response.status}): ${detail}\n${BYOK_HINT}`
@@ -190,15 +217,25 @@ async function searchExa(
     );
   }
 
-  const contentType = (response.headers.get("content-type") ?? "").toLowerCase();
+  const contentType = (
+    response.headers.get("content-type") ?? ""
+  ).toLowerCase();
   const payload = parseMcpResponse(raw, contentType);
 
   if (payload?.error) {
-    const msg = sanitizeError(payload.error.message ?? JSON.stringify(payload.error), [apiKey]);
-    throw new Error(!apiKey && /rate limit/i.test(msg) ? `${msg}\n${BYOK_HINT}` : `Exa error: ${msg}`);
+    const msg = sanitizeError(
+      payload.error.message ?? JSON.stringify(payload.error),
+      [apiKey],
+    );
+    throw new Error(
+      !apiKey && /rate limit/i.test(msg)
+        ? `${msg}\n${BYOK_HINT}`
+        : `Exa error: ${msg}`,
+    );
   }
 
-  const parts: Array<{ type?: string; text?: string }> = payload?.result?.content ?? [];
+  const parts: Array<{ type?: string; text?: string }> =
+    payload?.result?.content ?? [];
   const text = parts
     .filter((p) => p.type === "text" && typeof p.text === "string")
     .map((p) => p.text!.trim())
@@ -207,7 +244,9 @@ async function searchExa(
 
   if (payload?.result?.isError) {
     const msg = sanitizeError(text || "Exa search returned an error", [apiKey]);
-    throw new Error(!apiKey && /rate limit/i.test(msg) ? `${msg}\n${BYOK_HINT}` : msg);
+    throw new Error(
+      !apiKey && /rate limit/i.test(msg) ? `${msg}\n${BYOK_HINT}` : msg,
+    );
   }
 
   const resultCount = (text.match(/^Title:/gm) ?? []).length;
@@ -231,11 +270,18 @@ async function searchSearxng(
   });
   const raw = await readTextCapped(response, signal);
   if (!response.ok) {
-    throw new Error(`SearXNG search failed (${response.status} ${response.statusText})`);
+    throw new Error(
+      `SearXNG search failed (${response.status} ${response.statusText})`,
+    );
   }
 
   const data = JSON.parse(raw) as {
-    results?: Array<{ title?: string; url?: string; content?: string; publishedDate?: string }>;
+    results?: Array<{
+      title?: string;
+      url?: string;
+      content?: string;
+      publishedDate?: string;
+    }>;
   };
   const items = (data.results ?? []).slice(0, numResults);
   const text = formatEntries(
@@ -271,12 +317,20 @@ async function searchTavily(
   });
   const raw = await readTextCapped(response, signal);
   if (!response.ok) {
-    const detail = sanitizeError(raw.trim().slice(0, 300) || response.statusText, [apiKey]);
+    const detail = sanitizeError(
+      raw.trim().slice(0, 300) || response.statusText,
+      [apiKey],
+    );
     throw new Error(`Tavily search failed (${response.status}): ${detail}`);
   }
 
   const data = JSON.parse(raw) as {
-    results?: Array<{ title?: string; url?: string; content?: string; published_date?: string }>;
+    results?: Array<{
+      title?: string;
+      url?: string;
+      content?: string;
+      published_date?: string;
+    }>;
   };
   const items = (data.results ?? []).slice(0, numResults);
   const text = formatEntries(
@@ -313,12 +367,22 @@ async function searchBrave(
   });
   const raw = await readTextCapped(response, signal);
   if (!response.ok) {
-    const detail = sanitizeError(raw.trim().slice(0, 300) || response.statusText, [apiKey]);
+    const detail = sanitizeError(
+      raw.trim().slice(0, 300) || response.statusText,
+      [apiKey],
+    );
     throw new Error(`Brave search failed (${response.status}): ${detail}`);
   }
 
   const data = JSON.parse(raw) as {
-    web?: { results?: Array<{ title?: string; url?: string; description?: string; age?: string }> };
+    web?: {
+      results?: Array<{
+        title?: string;
+        url?: string;
+        description?: string;
+        age?: string;
+      }>;
+    };
   };
   const items = (data.web?.results ?? []).slice(0, numResults);
   const text = formatEntries(
@@ -334,12 +398,17 @@ async function searchBrave(
   return { backend: "brave", text, resultCount: items.length };
 }
 
-export async function runSearch(options: SearchOptions): Promise<SearchOutcome> {
+export async function runSearch(
+  options: SearchOptions,
+): Promise<SearchOutcome> {
   const env = options.env ?? process.env;
   const query = options.query.trim();
   if (!query) throw new Error("query must not be empty");
 
-  const numResults = Math.min(Math.max(Math.round(options.numResults ?? DEFAULT_NUM_RESULTS), 1), MAX_NUM_RESULTS);
+  const numResults = Math.min(
+    Math.max(Math.round(options.numResults ?? DEFAULT_NUM_RESULTS), 1),
+    MAX_NUM_RESULTS,
+  );
 
   const searxngUrl = env.SEARXNG_URL?.trim();
   const tavilyKey = env.TAVILY_API_KEY?.trim();
@@ -348,17 +417,37 @@ export async function runSearch(options: SearchOptions): Promise<SearchOutcome> 
   const secrets = [tavilyKey, braveKey, exaKey];
 
   try {
-    if (searxngUrl) return await searchSearxng(searxngUrl, query, numResults, options.signal);
+    if (searxngUrl)
+      return await searchSearxng(searxngUrl, query, numResults, options.signal);
     if (tavilyKey) {
-      return await searchTavily(options.endpoints?.tavily ?? TAVILY_SEARCH_URL, tavilyKey, query, numResults, options.signal);
+      return await searchTavily(
+        options.endpoints?.tavily ?? TAVILY_SEARCH_URL,
+        tavilyKey,
+        query,
+        numResults,
+        options.signal,
+      );
     }
     if (braveKey) {
-      return await searchBrave(options.endpoints?.brave ?? BRAVE_SEARCH_URL, braveKey, query, numResults, options.signal);
+      return await searchBrave(
+        options.endpoints?.brave ?? BRAVE_SEARCH_URL,
+        braveKey,
+        query,
+        numResults,
+        options.signal,
+      );
     }
-    return await searchExa(options.endpoints?.exa ?? EXA_MCP_URL, query, numResults, options.signal, exaKey);
+    return await searchExa(
+      options.endpoints?.exa ?? EXA_MCP_URL,
+      query,
+      numResults,
+      options.signal,
+      exaKey,
+    );
   } catch (error) {
     if (error instanceof Error) {
-      const cause = (error.cause as Error | undefined)?.message ?? error.message;
+      const cause =
+        (error.cause as Error | undefined)?.message ?? error.message;
       throw new Error(sanitizeError(cause, secrets));
     }
     throw new Error(sanitizeError(String(error), secrets));
