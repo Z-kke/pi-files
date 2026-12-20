@@ -5,7 +5,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 test("footer identifies the container session without old runtime labels", () => {
   assert.equal(sessionLabel({}), "Pi · no session");
-  assert.equal(sessionLabel({ PI_SESH_SESSION: "dev" }), "pi-sesh dev");
+  assert.equal(sessionLabel({ PI_SESH_SESSION: "dev" }), "sesh dev");
 });
 
 test("footer writes container association to session metadata", () => {
@@ -43,7 +43,7 @@ test("footer writes container association to session metadata", () => {
         },
       },
     );
-    assert.deepEqual(statuses, ["● pi-sesh dev  "]);
+    assert.deepEqual(statuses, ["● sesh dev  "]);
     assert.deepEqual(colors, ["success", "success"]);
     assert.deepEqual(entries, [
       {

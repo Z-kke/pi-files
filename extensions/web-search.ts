@@ -1,6 +1,7 @@
 // web_search: search the web from pi with zero setup.
-// Uses Exa's hosted MCP search endpoint out of the box (no API key required),
-// or routes automatically to a configured backend when SEARXNG_URL,
+// Uses Kagi's Search API with the Pi auth.json credential or KAGI_API_KEY,
+// or falls back to Exa's hosted MCP search endpoint (no API key required).
+// Also routes automatically to a configured backend when SEARXNG_URL,
 // TAVILY_API_KEY, BRAVE_API_KEY, or EXA_API_KEY is set in the environment.
 
 import * as fs from "node:fs";
@@ -11,6 +12,7 @@ import {
   DEFAULT_MAX_LINES,
   type ExtensionAPI,
   formatSize,
+  readStoredCredential,
   truncateHead,
 } from "@earendil-works/pi-coding-agent";
 import { Text } from "@earendil-works/pi-tui";
@@ -49,6 +51,11 @@ interface WebSearchDetails {
   savedTo?: string;
   truncated?: boolean;
   error?: string;
+}
+
+export function getKagiApiKey(authPath?: string): string | undefined {
+  const credential = readStoredCredential("kagi", authPath);
+  return credential?.type === "api_key" ? credential.key : undefined;
 }
 
 function saveToTemp(data: string): string {
@@ -99,9 +106,11 @@ export default function (pi: ExtensionAPI) {
 
       let outcome;
       try {
+        const kagiApiKey = getKagiApiKey();
         outcome = await runSearch({
           query,
           numResults: params.num_results ?? DEFAULT_NUM_RESULTS,
+          kagiApiKey,
           signal: combined,
         });
       } catch (error) {

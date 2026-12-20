@@ -4,7 +4,7 @@ export function sessionLabel(
   environment: NodeJS.ProcessEnv = process.env,
 ): string {
   return environment.PI_SESH_SESSION
-    ? `pi-sesh ${environment.PI_SESH_SESSION}`
+    ? `sesh ${environment.PI_SESH_SESSION}`
     : "Pi · no session";
 }
 

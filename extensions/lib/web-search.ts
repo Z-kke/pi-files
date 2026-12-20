@@ -1,8 +1,8 @@
 // Web search client for Pi's web_search tool.
-// Uses Exa's hosted MCP search endpoint out of the box (no API key required),
-// or routes automatically when SEARXNG_URL, TAVILY_API_KEY, BRAVE_API_KEY, or
-// EXA_API_KEY is set. Imports nothing from Pi, so it runs under plain Node for
-// tests.
+// Uses Kagi's Search API when KAGI_API_KEY is set, or falls back to Exa's
+// hosted MCP search endpoint (no API key required). Also routes automatically
+// when SEARXNG_URL, TAVILY_API_KEY, BRAVE_API_KEY, or EXA_API_KEY is set.
+// Imports nothing from Pi, so it runs under plain Node for tests.
 
 export const DEFAULT_NUM_RESULTS = 8;
 export const MAX_NUM_RESULTS = 20;
@@ -10,6 +10,7 @@ export const DEFAULT_TIMEOUT_SECONDS = 25;
 export const MAX_TIMEOUT_SECONDS = 60;
 export const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 
+export const KAGI_SEARCH_URL = "https://kagi.com/api/v1/search";
 export const EXA_MCP_URL = "https://mcp.exa.ai/mcp";
 export const TAVILY_SEARCH_URL = "https://api.tavily.com/search";
 export const BRAVE_SEARCH_URL =
@@ -17,9 +18,15 @@ export const BRAVE_SEARCH_URL =
 export const USER_AGENT = "pi-web-search";
 
 export const BYOK_HINT =
-  "Set EXA_API_KEY, TAVILY_API_KEY, BRAVE_API_KEY, or SEARXNG_URL in your environment to use your own search backend.";
+  "Set KAGI_API_KEY, EXA_API_KEY, TAVILY_API_KEY, BRAVE_API_KEY, or SEARXNG_URL in your environment to use your own search backend.";
 
-export type BackendName = "searxng" | "tavily" | "brave" | "exa" | "exa-free";
+export type BackendName =
+  | "kagi"
+  | "searxng"
+  | "tavily"
+  | "brave"
+  | "exa"
+  | "exa-free";
 
 export interface SearchOutcome {
   backend: BackendName;
@@ -32,7 +39,9 @@ export interface SearchOptions {
   numResults?: number;
   signal: AbortSignal;
   env?: Record<string, string | undefined>;
+  kagiApiKey?: string | undefined;
   endpoints?: {
+    kagi?: string;
     exa?: string;
     tavily?: string;
     brave?: string;
@@ -168,6 +177,60 @@ function formatEntries(
       return lines.join("\n");
     })
     .join("\n\n");
+}
+
+async function searchKagi(
+  endpoint: string,
+  apiKey: string,
+  query: string,
+  numResults: number,
+  signal: AbortSignal,
+): Promise<SearchOutcome> {
+  const response = await fetch(endpoint, {
+    method: "POST",
+    signal,
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Authorization: `Bearer ${apiKey}`,
+      "User-Agent": USER_AGENT,
+    },
+    body: JSON.stringify({
+      query,
+      limit: numResults,
+    }),
+  });
+  const raw = await readTextCapped(response, signal);
+  if (!response.ok) {
+    const detail = sanitizeError(
+      raw.trim().slice(0, 300) || response.statusText,
+      [apiKey],
+    );
+    throw new Error(`Kagi search failed (${response.status}): ${detail}`);
+  }
+
+  const data = JSON.parse(raw) as {
+    data?: {
+      search?: Array<{
+        title?: string;
+        url?: string;
+        snippet?: string;
+        time?: string;
+      }>;
+    };
+  };
+  const items = (data.data?.search ?? []).slice(0, numResults);
+  const text = formatEntries(
+    items.map((item) => ({
+      title: item.title,
+      url: item.url,
+      dateLabel: "Published",
+      date: item.time,
+      snippet: item.snippet,
+    })),
+  );
+
+  return { backend: "kagi", text, resultCount: items.length };
 }
 
 async function searchExa(
@@ -410,13 +473,23 @@ export async function runSearch(
     MAX_NUM_RESULTS,
   );
 
+  const kagiKey = options.kagiApiKey?.trim() || env.KAGI_API_KEY?.trim();
   const searxngUrl = env.SEARXNG_URL?.trim();
   const tavilyKey = env.TAVILY_API_KEY?.trim();
   const braveKey = env.BRAVE_API_KEY?.trim();
   const exaKey = env.EXA_API_KEY?.trim();
-  const secrets = [tavilyKey, braveKey, exaKey];
+  const secrets = [kagiKey, tavilyKey, braveKey, exaKey];
 
   try {
+    if (kagiKey) {
+      return await searchKagi(
+        options.endpoints?.kagi ?? KAGI_SEARCH_URL,
+        kagiKey,
+        query,
+        numResults,
+        options.signal,
+      );
+    }
     if (searxngUrl)
       return await searchSearxng(searxngUrl, query, numResults, options.signal);
     if (tavilyKey) {

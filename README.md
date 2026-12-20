@@ -19,22 +19,19 @@ The manifest pin, installed `@earendil-works/pi-coding-agent` and `@earendil-wor
 
 ## Container sessions
 
-Run the complete Pi process inside the project's development image:
+Run `sepi` from the project directory to start Pi in a rootless Podman container. Use `sesh` directly for a shell or another program.
 
 ```sh
-pi-sesh launch pi
-pi-sesh launch pi -- --mode rpc
+sepi                     # Pi can edit the current directory
+sepi copy                # Pi edits a separate copy
+sepi --local             # Use the model bridge without host Pi sign-ins
+sepi -- --mode rpc       # Pass arguments to Pi
+sesh mount . -- /bin/sh  # Open a shell in the mounted project
 ```
 
-The trusted user preset resolves the current standalone Pi distribution on each launch. Program files and selected package folders are mounted read-only. Settings and explicitly selected credentials are copied into private session resources. Pi, extensions, new tools, and subprocesses run inside the same container. The project image does not contain Pi.
+See [Container sessions](sesh/README.md) for configuration, image updates, and how to interpret the Pi footer. Starting a container does not start a VM.
 
-See [sesh/README.md](sesh/README.md) for setup and offline validation. The helper has no Pi version pin or individual tool list. It does not install tools or rebuild images.
-
-`extensions/pi-sesh-status.ts` displays a green dot and session name when Pi runs inside pi-sesh. It records the container ID association in Pi session metadata. The extension must be selected in the package's `extensions` filter; `sesh/setup.ts` copies the filters from your selected Pi settings and does not add it automatically. Add this filename to that filter before running pi-sesh. The former status filename and host tool-routing extension are removed.
-
-The active host preset and host credentials are not changed automatically. Review the project image before supplying selected credentials. Use an isolated clone and `network: "none"` for offline work.
-
-### Orcha worker sessions
+## Orcha worker sessions
 
 `extensions/orcha-worker.ts` supplies the opt-in worker protocol. Include that file in the selected package's `extensions` filter. Keep the existing `src` program folder selected; it contains the capture helper. Normal sessions register no worker tools unless `--orcha-worker` is set.
 
@@ -46,7 +43,7 @@ The orchestrator supplies `--orcha-turn`, a correlation UUID in `--orcha-token`,
 - Native `entry_appended` events carry an `orcha-worker-result` custom entry. Protocol version 2 includes the turn, correlation UUID, base revision, outcome, and nullable artifact metadata. The backend also requires `agent_settled`; ordinary assistant text is not completion.
 - Capture failure reports failed work. The backend retains the checkout. The host verifies shutdown and reads the artifact before its separate publication path runs.
 
-There is no standalone worker script to install in the project image. The extension and its helper run through the selected, read-only `pi-files` package. This does not change the selected host settings or credentials automatically.
+There is no standalone worker script to install in the project image. The worker environment must supply both the extension and its capture helper. This does not change the selected host settings or credentials automatically.
 
 ## Local configuration
 
@@ -68,4 +65,4 @@ To protect additional commands, copy `config/command-permission.json.example` to
 
 Other sessions use these protections only if they load the extension. If you use a different `PI_CODING_AGENT_DIR`, make sure its settings load the package and add any script rules to that directory. `--no-extensions` disables this protection.
 
-The settings example loads command-permission and the pi-sesh status extension. It disables package skills, prompts, and themes. See [the analytics capability matrix](docs/analytics-capability-matrix.md) for the local recorder's privacy boundary.
+The settings example loads code-kata, command-permission, and the container status extension. It disables package skills, prompts, and themes. See [the analytics capability matrix](docs/analytics-capability-matrix.md) for the local recorder's privacy boundary.
