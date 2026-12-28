@@ -7,7 +7,7 @@ description: Automatically plan non-trivial code changes before implementation, 
 
 Use this skill for changes that span components, change control flow or APIs, alter data models or persistence, or involve important design choices. For routine work, inspect the relevant code and proceed without a formal plan.
 
-Inspect the code before planning. Trace relevant entry points, callers, and current behavior. For a substantial change, make a concise plan and continue with implementation unless the user asks to review the plan or a decision needs the user's input. Pause when the scope, safety, or behavior is unclear.
+Inspect the code before planning. Trace relevant entry points, callers, and current behavior. For a substantial change, make a concise plan and continue with implementation unless the user asks only for a plan, wants to review it first, or needs to make a decision. Pause when the scope, safety, or behavior is unclear.
 
 Separate the design levels:
 
@@ -74,9 +74,19 @@ List new, changed, and removed files. Give one short reason for each. Use a tree
 
 Name the key behavior and failure cases to test. Give the relevant test files or commands when known. Include regression, type-check, and migration checks when relevant.
 
+For each important outcome, state the starting condition, the observable result, and any effect that must not occur. Name the check that can distinguish success from failure.
+
 ## Risks and boundaries
 
 Call out edge cases, failure handling, compatibility concerns, and work that is out of scope when they affect the design.
+
+Distinguish assumptions the design relies on from invariants the code must preserve. For each critical assumption, name a realistic case that could disprove it. State which invariant or acceptance criterion would fail.
+
+## Handoff to review
+
+Keep these criteria and failure cases in the plan. Do not create a separate review document. For a plan-only request, stop here.
+
+After implementation and before handoff, load `adversarial-self-review` from the available skills or its [package file](../adversarial-self-review/SKILL.md). Apply it to the actual change. Give it the original plan and any agreed revisions. If the skill is unavailable, compare the diff with the plan, test the critical assumptions, and report the limitation.
 
 ## File tree example
 
