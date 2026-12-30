@@ -49,6 +49,41 @@ There is no standalone worker script to install in the project image. The worker
 
 Copy `config/settings.json.example` and `config/keybindings.json.example` only when needed. Never commit populated configuration, credentials, sessions, or analytics data.
 
+### Independent review (interactive Pi only)
+
+Load `extensions/review.ts` in the local package's extension filter if needed. Keep `src/` available in container sessions. Restart Pi or run `/reload`.
+
+- `/review` compares the tracked working tree with `HEAD`, including staged changes in their current working form.
+- `/review staged` compares the index with `HEAD`. Later unstaged edits are not part of this diff. Git still consults working-tree `.gitattributes` for patch rendering. If effective `diff` attributes differ from the index for a changed path, staged review stops rather than guessing which files are text.
+- Append `--model provider/model-id` to either command for an exact, one-time override. Otherwise the command uses the active model. It respects Pi's model scope and rejects virtual routers. It never switches the implementation model or retries with a fallback.
+
+The preview shows the provider, model, configured HTTP(S) origin when available, evidence size, selected paths and exclusions. It omits URL user information, paths, queries and fragments. The origin is a configuration hint, not a verified destination: Pi can override the base URL at request time. **Only confirm if the configured provider and endpoint are authorized for the source.** Inspect the diff locally first. Name and secret-pattern filters are best effort, not a guarantee. The extension sends only selected paths and numbered text hunks (including deleted lines and six context lines per side), not conversation history, tools or project instructions. It relies on Pi's trusted runtime and provider configuration, not an OS sandbox.
+
+Untracked and intent-to-add working copies are not sent, even when they replace a previously tracked file. A staged deletion can still include the deleted `HEAD` lines at the same path. The local report counts untracked working copies and lists up to 12 names; check `git status --short --untracked-files=all` for the full list. Stage intended new files yourself and rerun. Repository-ignored files are outside coverage.
+
+Working reviews report partial coverage if Git marks files `assume-unchanged` or `skip-worktree`, or if the index listing exceeds the output limit. The collector checks index flags, not hidden working contents. Git can show a staged version while omitting later working edits. Index-only reviews do not need this check.
+
+The collector uses the default repository index, not an alternate `GIT_INDEX_FILE`, and disables global/system Git configuration and external diff helpers. Use a standard checkout with an existing `HEAD`, no unresolved conflicts and no local clean/process filters. The collector excludes paths with a filter attribute active in either `HEAD` or the reviewed index or working tree. Restricted paths, symlinks, submodules, binaries and mode-only changes are not reviewed. Renames appear as deletions and additions. Authentication paths such as `auth.ts` and `auth/` remain restricted even for source code. Invalid UTF-8 excludes the affected patch; invalid Git metadata stops review because paths must be unambiguous.
+
+Limits: 64 changed paths, 128 KiB (131,072 bytes) of serialized evidence, one model request, no automatic retries and at most six findings. The 180-second inference deadline starts after confirmation and the preflight freshness check. Inference time measures the SDK request, including provider setup. Total elapsed time also includes confirmation and Git checks. Git subprocesses have separate time and output limits. Press **Esc** to cancel. Cancellation cannot recall sent data or guarantee that provider billing stops.
+
+The preview estimates one prompt token per three UTF-8 bytes of evidence and instructions. This is a sizing heuristic, not a tokenizer. The output allowance includes any reasoning tokens:
+
+| Estimated prompt tokens | Requested output ceiling |
+| ----------------------- | ------------------------ |
+| Up to 6,000             | 4,096                    |
+| 6,001–18,000            | 8,192                    |
+| 18,001–32,000           | 12,288                   |
+| Above 32,000            | 16,384                   |
+
+The preview caps the request at the model's output limit and remaining context after the estimated prompt and a 4,096-token reserve. If fewer than 4,096 output tokens fit, the model explicitly disallows an output cap, or the change exceeds the collection limits, review stops before sending. The extension never cuts the patch to fit. Actual tokenization and provider limits can differ. An output-limit stop discards even valid-looking partial findings; retry manually with a smaller change.
+
+Evidence bytes measure the serialized files, not the whole prompt. Pi counts prompt tokens as input + cache read + cache write. Output can include reasoning. The extension requests no cache retention, but that does not guarantee zero cache writes. These counters do not establish billing, subscription usage or retention.
+
+After confirmation, the extension rechecks the previewed snapshot before submission and again before displaying findings. If it changed, rerun the review. These checks do not lock the repository. Responses must contain only the requested findings array and the specified fields on each finding; unexpected fields invalidate the assessment.
+
+The terminal report is advisory. Citations refer to changed lines (`base` for deletions); the extension checks locations, not the truth of claims. It does not execute tests, write reports to the session, apply fixes or approve changes. Missing evidence, unsupported output or a changed snapshot can prevent assessment. A partial review covers only the supplied hunks. To evaluate locally, try different staged and unstaged edits to the same file plus an untracked test in a disposable repository. Compare the previews, decline to test without sending, then use an approved model to compare findings with the actual diffs.
+
 ### Code kata mode
 
 `code-kata` does not change the selected model. Run `/kata on`, `/kata off`, `/kata toggle`, or `/kata status`, or press F7. The footer shows a `● kata` indicator while the extension is loaded. Add a `.katafile` to a project and put the learning goal in it as plain text. The extension then enables code-kata at session start and uses that text as the focus. `/kata off` prevents automatic activation for the rest of the extension runtime. Without a non-empty `.katafile`, enabling the mode asks what you want to learn. If you run Pi without an interactive UI, the agent asks for your focus before implementation. Code kata mode leaves one useful, bounded piece of coding work for you, helps keep unfinished code from breaking the project, and reviews your attempt. It does not change the selected model. The mode and focus reset when the extension runtime restarts.
